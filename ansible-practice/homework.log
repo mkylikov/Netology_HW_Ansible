@@ -1,0 +1,94 @@
+
+PLAY [Netology MLOps Homework Playbook] ****************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [host1.netology.local]
+ok: [host2.netology.local]
+
+TASK [Test connection to hosts] ************************************************
+ok: [host2.netology.local]
+ok: [host1.netology.local]
+
+TASK [Display host information] ************************************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/playbooks/homework.yaml:31:14
+
+29     - name: Display host information
+30       ansible.builtin.debug:
+31         msg: "Working on host {{ inventory_hostname }} with IP {{ ansible_default_ipv4.address }}"
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [host1.netology.local] => {
+    "msg": "Working on host host1.netology.local with IP 172.18.0.4"
+}
+ok: [host2.netology.local] => {
+    "msg": "Working on host host2.netology.local with IP 172.18.0.3"
+}
+
+TASK [Update apt cache] ********************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/playbooks/homework.yaml:38:13
+
+36         update_cache: yes
+37         cache_valid_time: 3600
+38       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [host2.netology.local]
+ok: [host1.netology.local]
+
+TASK [Install required system packages] ****************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/playbooks/homework.yaml:46:13
+
+44         state: present
+45         update_cache: yes
+46       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [host1.netology.local]
+ok: [host2.netology.local]
+
+TASK [Copy test.txt to remote hosts] *******************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/playbooks/homework.yaml:51:18
+
+49     - name: Copy test.txt to remote hosts
+50       ansible.builtin.copy:
+51         content: |
+                    ^ column 18
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+changed: [host1.netology.local]
+changed: [host2.netology.local]
+
+TASK [Create user groups] ******************************************************
+ok: [host1.netology.local] => (item={'name': 'devops_1', 'user': 'devops_1'})
+ok: [host2.netology.local] => (item={'name': 'devops_1', 'user': 'devops_1'})
+ok: [host2.netology.local] => (item={'name': 'test_1', 'user': 'test_1'})
+ok: [host1.netology.local] => (item={'name': 'test_1', 'user': 'test_1'})
+
+TASK [Create users with home directories] **************************************
+ok: [host1.netology.local] => (item={'name': 'devops_1', 'user': 'devops_1'})
+ok: [host2.netology.local] => (item={'name': 'devops_1', 'user': 'devops_1'})
+ok: [host2.netology.local] => (item={'name': 'test_1', 'user': 'test_1'})
+ok: [host1.netology.local] => (item={'name': 'test_1', 'user': 'test_1'})
+
+TASK [Set permissions for home directories] ************************************
+ok: [host2.netology.local] => (item={'name': 'devops_1', 'user': 'devops_1'})
+ok: [host1.netology.local] => (item={'name': 'devops_1', 'user': 'devops_1'})
+ok: [host2.netology.local] => (item={'name': 'test_1', 'user': 'test_1'})
+ok: [host1.netology.local] => (item={'name': 'test_1', 'user': 'test_1'})
+
+PLAY RECAP *********************************************************************
+host1.netology.local       : ok=9    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+host2.netology.local       : ok=9    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

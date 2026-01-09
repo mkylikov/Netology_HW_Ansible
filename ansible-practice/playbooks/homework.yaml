@@ -1,0 +1,85 @@
+---
+# Homework playbook for Netology MLOps
+# Name: homework.yaml
+- name: Netology MLOps Homework Playbook
+  hosts: netology_ml
+  become: yes
+  gather_facts: yes
+
+  vars:
+    system_packages:
+      - net-tools
+      - git
+      - tree
+      - htop
+      - mc
+      - vim
+    user_groups:
+      - name: devops_1
+        user: devops_1
+      - name: test_1
+        user: test_1
+
+  tasks:
+    # 1. Проверка доступности хостов через ping
+    - name: Test connection to hosts
+      ansible.builtin.ping:
+
+    # 2. Вывод информации о хостах
+    - name: Display host information
+      ansible.builtin.debug:
+        msg: "Working on host {{ inventory_hostname }} with IP {{ ansible_default_ipv4.address }}"
+
+    # 3. Обновление списка пакетов (update)
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      when: ansible_os_family == "Debian"
+
+    # 4. Установка пакетов через переменную
+    - name: Install required system packages
+      ansible.builtin.apt:
+        name: "{{ system_packages }}"
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    # 5. Копирование текстового файла test.txt (создаем содержимое напрямую)
+    - name: Copy test.txt to remote hosts
+      ansible.builtin.copy:
+        content: |
+          This is a test file for Ansible homework.
+          Created at {{ ansible_date_time.iso8601 }}
+          Host: {{ inventory_hostname }}
+          IP: {{ ansible_default_ipv4.address }}
+        dest: "/home/ansible/test.txt"
+        owner: ansible
+        group: ansible
+        mode: '0644'
+
+    # 6. Создание групп в цикле
+    - name: Create user groups
+      ansible.builtin.group:
+        name: "{{ item.name }}"
+        state: present
+      loop: "{{ user_groups }}"
+
+    # 7. Создание пользователей в цикле
+    - name: Create users with home directories
+      ansible.builtin.user:
+        name: "{{ item.user }}"
+        group: "{{ item.name }}"
+        create_home: yes
+        shell: /bin/bash
+      loop: "{{ user_groups }}"
+
+    # 8. Настройка домашних директорий
+    - name: Set permissions for home directories
+      ansible.builtin.file:
+        path: "/home/{{ item.user }}"
+        owner: "{{ item.user }}"
+        group: "{{ item.name }}"
+        mode: '0755'
+        state: directory
+      loop: "{{ user_groups }}"

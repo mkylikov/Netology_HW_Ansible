@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Управляемые хосты
+  host1:
+    build: .
+    container_name: netology-ml-1
+    hostname: host1.netology.local
+    networks:
+      - ansible-net
+
+  host2:
+    build: .
+    container_name: netology-ml-2
+    hostname: host2.netology.local
+    networks:
+      - ansible-net
+
+  # Ansible контроллер
+  ansible:
+    build:
+      context: .
+      dockerfile: Dockerfile-ansible
+    container_name: ansible-controller
+    volumes:
+      - ./:/ansible
+    networks:
+      - ansible-net
+    command: ["tail", "-f", "/dev/null"]  # держим контейнер запущенным
+
+networks:
+  ansible-net:
+    driver: bridge
